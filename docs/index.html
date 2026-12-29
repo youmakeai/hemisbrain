@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hemisbrain v1 Showcase</title>
+<meta name="description" content="Hemisbrain Stack v1 showcase: a pre-loaded scenario deck played step by step through the left pass, right pass, cross-check, and bridge output. No API keys.">
+<meta property="og:title" content="Hemisbrain v1 Showcase">
+<meta property="og:description" content="One brain, two halves. Left handles rules and structure, right handles ideas and tone, and the bridge blends them once both agree.">
+<style>
+  :root {
+    --bg: #0b0b10;
+    --panel: #141521;
+    --chip: #171826;
+    --line: #2c2e43;
+    --chip-line: #2e3048;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #7c3aed;
+    --badge: #a78bfa;
+    --left: #38bdf8;
+    --right: #c084fc;
+    --cross: #f59e0b;
+    --bridge: #34d399;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+  }
+  main { max-width: 680px; margin: 0 auto; }
+  header.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; }
+  .badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #1f2030;
+    color: var(--badge);
+    border: 1px solid #3b3d5c;
+    white-space: nowrap;
+  }
+  .lede { margin: 0 0 16px; color: #c7c9d9; font-size: 14px; line-height: 1.5; }
+  #hb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  #hb-chips button {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--chip-line);
+    background: var(--chip);
+    color: #e5e7eb;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #hb-chips button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: #241a3d;
+    color: #fff;
+  }
+  .run-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  #hb-input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: #fff;
+    font-size: 14px;
+  }
+  #hb-input:focus, button:focus-visible { outline: 2px solid var(--badge); outline-offset: 2px; }
+  .run-row button, .controls button {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .controls button {
+    background: var(--chip);
+    border: 1px solid var(--chip-line);
+    font-weight: 500;
+    padding: 8px 12px;
+  }
+  .controls button:disabled { opacity: 0.45; cursor: default; }
+  #hb-prompt {
+    display: none;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #10111b;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  #hb-prompt span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; display: block; margin-bottom: 4px; }
+  #hb-status { min-height: 18px; margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+  #hb-log { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--panel);
+    border-left: 4px solid #555;
+    white-space: pre-wrap;
+    line-height: 1.45;
+    font-size: 14px;
+    animation: rise 280ms ease-out;
+  }
+  .card .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation: none; }
+  }
+  footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  footer a { color: var(--badge); }
+  .error { color: #fca5a5; }
+  @media (max-width: 480px) {
+    header.top { align-items: flex-start; flex-direction: column; }
+    .run-row { flex-direction: column; }
+    .run-row button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Hemisbrain</h1>
+    <span class="badge">Interactive Demo (Pre-loaded)</span>
+  </header>
+  <p class="lede">One brain, two halves. The left half checks rules and structure, the right half drafts the ideas and tone, the cross-check settles their blind spots, and the bridge blends them into one answer once both agree. This showcase plays the pre-loaded v1 scenario deck. It uses no API keys.</p>
+
+  <div id="hb-chips" role="group" aria-label="Scenarios"></div>
+
+  <div class="run-row">
+    <input id="hb-input" placeholder="Try a keyword: card, lyrics, play..." aria-label="Keyword or prompt" autocomplete="off">
+    <button id="hb-run" type="button">Run</button>
+  </div>
+
+  <div class="controls">
+    <button id="hb-next" type="button" disabled>Next step</button>
+    <button id="hb-all" type="button" disabled>Show all steps</button>
+    <button id="hb-reset" type="button" disabled>Reset</button>
+  </div>
+
+  <div id="hb-prompt"><span>Prompt</span><div id="hb-prompt-text"></div></div>
+  <p id="hb-status" aria-live="polite">Loading the scenario deck…</p>
+  <div id="hb-log" aria-live="polite"></div>
+
+  <footer>
+    <div>Created by Shane Kanode (DroidShane), YouMake AI.</div>
+    <div><a href="https://perchance.org/hemisbrain">Live Perchance demo</a> · <a href="https://youmake.ai">youmake.ai</a> · <a href="https://github.com/youmakeai/hemisbrain">GitHub repo</a></div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  const STEP_STYLE = {
+    left: { label: "Left Hemisphere (Rules & Structure)", color: "#38bdf8" },
+    right: { label: "Right Hemisphere (Creative Pass)", color: "#c084fc" },
+    cross_check: { label: "Cross-Check", color: "#f59e0b" },
+    bridge: { label: "Bridge Output (Agreed)", color: "#34d399" }
+  };
+  const ORDER = ["left", "right", "cross_check", "bridge"];
+  const DELAYS = [0, 650, 1300, 1950];
+
+  const chipsEl = document.getElementById("hb-chips");
+  const logEl = document.getElementById("hb-log");
+  const inputEl = document.getElementById("hb-input");
+  const statusEl = document.getElementById("hb-status");
+  const promptBox = document.getElementById("hb-prompt");
+  const promptText = document.getElementById("hb-prompt-text");
+  const nextBtn = document.getElementById("hb-next");
+  const allBtn = document.getElementById("hb-all");
+  const resetBtn = document.getElementById("hb-reset");
+
+  let deck = null;
+  let current = null;
+  let shown = 0;
+  let timers = [];
+  let manual = false;
+
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+
+  function setStatus(text, isError) {
+    statusEl.textContent = text;
+    statusEl.className = isError ? "error" : "";
+  }
+
+  function hbCard(title, body, border) {
+    const d = document.createElement("div");
+    d.className = "card";
+    d.style.borderLeftColor = border;
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = title;
+    const text = document.createElement("div");
+    text.textContent = body;
+    d.appendChild(label);
+    d.appendChild(text);
+    logEl.appendChild(d);
+  }
+
+  function hbMatch(query) {
+    const q = (query || "").toLowerCase();
+    const list = deck.scenarios;
+    if (!q.trim()) return list[0];
+    let best = list[0], bestScore = -1;
+    for (const s of list) {
+      let score = 0;
+      for (const t of s.tags || []) if (q.includes(t)) score += 2;
+      const title = (s.title || "").toLowerCase();
+      const prompt = (s.prompt || "").toLowerCase();
+      if (title.includes(q) || prompt.includes(q)) score += 3;
+      if (score > bestScore) { bestScore = score; best = s; }
+    }
+    return best;
+  }
+
+  function markChip(scenario) {
+    Array.from(chipsEl.children).forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.id === scenario.id ? "true" : "false");
+    });
+  }
+
+  function updateButtons() {
+    const active = !!current;
+    nextBtn.disabled = !active || shown >= ORDER.length;
+    allBtn.disabled = !active || shown >= ORDER.length;
+    resetBtn.disabled = !active;
+  }
+
+  function showStep(index) {
+    const key = ORDER[index];
+    const style = STEP_STYLE[key];
+    const fromDeck = (deck.steps || []).find(function (s) { return s.key === key; });
+    hbCard(fromDeck ? fromDeck.label : style.label, current[key] || "", style.color);
+    shown = index + 1;
+    if (shown >= ORDER.length) {
+      setStatus(current.title + ": all 4 steps shown. Bridge output is the agreed result.");
+    } else {
+      setStatus(current.title + ": step " + shown + " of 4.");
+    }
+    updateButtons();
+  }
+
+  function startScenario(scenario, playAllAtOnce) {
+    clearTimers();
+    current = scenario;
+    shown = 0;
+    manual = false;
+    logEl.innerHTML = "";
+    promptBox.style.display = "block";
+    promptText.textContent = scenario.prompt;
+    markChip(scenario);
+    if (playAllAtOnce) {
+      ORDER.forEach(function (_, i) { showStep(i); });
+      return;
+    }
+    DELAYS.forEach(function (delay, i) {
+      timers.push(setTimeout(function () {
+        if (!manual) showStep(i);
+      }, delay));
+    });
+    updateButtons();
+  }
+
+  function hbRun(preset) {
+    if (!deck) return;
+    const s = preset || hbMatch(inputEl.value);
+    startScenario(s, false);
+  }
+
+  function buildChips() {
+    chipsEl.innerHTML = "";
+    deck.scenarios.forEach(function (s) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = s.title;
+      b.dataset.id = s.id;
+      b.setAttribute("aria-pressed", "false");
+      b.onclick = function () {
+        inputEl.value = s.prompt;
+        hbRun(s);
+      };
+      chipsEl.appendChild(b);
+    });
+  }
+
+  document.getElementById("hb-run").onclick = function () { hbRun(); };
+  inputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") hbRun();
+  });
+  nextBtn.onclick = function () {
+    if (!current || shown >= ORDER.length) return;
+    manual = true;
+    clearTimers();
+    showStep(shown);
+  };
+  allBtn.onclick = function () {
+    if (!current) return;
+    manual = true;
+    clearTimers();
+    while (shown < ORDER.length) showStep(shown);
+  };
+  resetBtn.onclick = function () {
+    clearTimers();
+    current = null;
+    shown = 0;
+    logEl.innerHTML = "";
+    promptBox.style.display = "none";
+    Array.from(chipsEl.children).forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    setStatus("Pick a scenario or type a keyword, then press Run.");
+    updateButtons();
+  };
+
+  fetch("hemisbrain-deck-v1.json")
+    .then(function (res) {
+      if (!res.ok) throw new Error("Deck request failed: " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      if (!data || !Array.isArray(data.scenarios) || data.scenarios.length === 0) {
+        throw new Error("Deck has no scenarios");
+      }
+      deck = data;
+      buildChips();
+      setStatus(deck.scenarios.length + " scenarios loaded. Pick one or type a keyword, then press Run.");
+      window.hbShowcase = {
+        deck: deck,
+        match: hbMatch,
+        run: hbRun
+      };
+    })
+    .catch(function (err) {
+      setStatus("Could not load the scenario deck. " + err.message, true);
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "name": "Hemisbrain v1 scenario deck",
+  "version": "1",
+  "source": "https://perchance.org/hemisbrain",
+  "description": "Pre-loaded FakeAI scenario deck from the Hemisbrain v1 demo on Perchance. Each scenario records the prompt and the four steps the demo plays back: left pass, right pass, cross-check, and bridge output. No API keys are used.",
+  "steps": [
+    {
+      "key": "left",
+      "label": "Left Hemisphere (Rules & Structure)"
+    },
+    {
+      "key": "right",
+      "label": "Right Hemisphere (Creative Pass)"
+    },
+    {
+      "key": "cross_check",
+      "label": "Cross-Check"
+    },
+    {
+      "key": "bridge",
+      "label": "Bridge Output (Agreed)"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "bot-card",
+      "title": "Bot card thumbnail",
+      "tags": [
+        "card",
+        "art",
+        "image",
+        "thumbnail",
+        "bot",
+        "poe"
+      ],
+      "prompt": "Design a 1:1 dark-mode bot card for Reword-Prompt",
+      "left": "Left check: Lock 1:1 square, dark high contrast, lower-third white sans-serif title, safe margins, Play-safe, zero signs or stray words.",
+      "right": "Right draft: Intertwining crimson and silver light ribbons weaving through a dark glass labyrinth with soft mirror reflections.",
+      "cross_check": "Round 2 sync: Confirmed zero clutter in the lower third so 'Reword-Prompt' reads clean even shrunk on mobile.",
+      "bridge": "Final spec: 1:1 dark glass labyrinth with crimson/silver light ribbons, clear bottom margin, bold white title 'Reword-Prompt', Play-safe.",
+      "agreement": "agreed"
+    },
+    {
+      "id": "song-hook",
+      "title": "Southern rap chorus",
+      "tags": [
+        "song",
+        "music",
+        "lyrics",
+        "rap",
+        "chorus",
+        "hook",
+        "daw"
+      ],
+      "prompt": "Write a punchy DistroKid-clean Southern hook about resilience",
+      "left": "Left check: Sentence case only, zero commas, zero tags or brackets, zero trailing punctuation, tight 4-line cadence.",
+      "right": "Right draft: Cold-feeling resilience theme with tin-roof rain imagery and gritty backbone payoff.",
+      "cross_check": "Round 2 sync: Trimmed filler syllables on line 3 so the bar locks cleanly around 88 to 92 BPM.",
+      "bridge": "Hard times gave me that cold feeling\nCold as ice but still I am so resilient\nHeavy rain beating down on a tin roof\nEvery scar that I carry is my own proof",
+      "agreement": "agreed"
+    },
+    {
+      "id": "app-fix",
+      "title": "Play Store rejection",
+      "tags": [
+        "play",
+        "google",
+        "app",
+        "paywall",
+        "ad",
+        "fix",
+        "review"
+      ],
+      "prompt": "Fix reviewer mistaking an external AD card for an app paywall",
+      "left": "Left check: Reviewers stop at any pricing wall without free test access. Third-party web checkouts trigger policy flags.",
+      "right": "Right draft: Keep affiliate cards live on the web version, hide them in the Android Play build so the core free app stands clean.",
+      "cross_check": "Round 2 sync: Zero cost fix beats buying a $10/mo third-party test login. Keep a blunt explanation note ready in Sign in details.",
+      "bridge": "Action plan: 1) Wait on active specialist appeal. 2) If rejected again, hide external [AD] cards in Android build only and resubmit.",
+      "agreement": "agreed"
+    }
+  ]
+}
