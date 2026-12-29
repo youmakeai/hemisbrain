@@ -1,0 +1,12 @@
+name = "hemisbrain"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Non-secret model settings. API keys are Wrangler secrets, never stored here:
+#   npx wrangler secret put MODEL1_API_KEY   (Gemini API key)
+#   npx wrangler secret put MODEL2_API_KEY   (xAI API key)
+[vars]
+MODEL1_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+MODEL1_MODEL = "gemini-3.8-flash"
+MODEL2_BASE_URL = "https://api.x.ai/v1"
+MODEL2_MODEL = "grok-4.3"
