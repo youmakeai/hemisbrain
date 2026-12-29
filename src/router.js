@@ -1,7 +1,3 @@
-// Hemisbrain core loop: model 1 picks a tool from the map, model 2 verifies the pick.
-// A rejected pick goes back to model 1 with the verifier's reason. After 3 failed
-// rounds the router stops and asks for human review instead of guessing.
-
 export const MAX_ROUNDS = 3;
 
 export class ModelError extends Error {
@@ -12,7 +8,6 @@ export class ModelError extends Error {
   }
 }
 
-// Pull the first JSON object out of a model reply (tolerates code fences and stray text).
 export function parseJsonObject(text) {
   if (typeof text !== "string") return null;
   const cleaned = text.replace(/```(?:json)?/gi, "");
@@ -86,10 +81,6 @@ function readDecision(obj) {
   return null;
 }
 
-/**
- * Run the pick/verify loop.
- * callModel(which, messages) must return the model's reply text; which is 1 (picker) or 2 (verifier).
- */
 export async function route(request, map, callModel) {
   const rounds = [];
   const feedback = [];

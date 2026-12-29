@@ -1,25 +1,70 @@
 # Hemisbrain
 
-Hemisbrain Stack is one AI brain made of two halves that work on the same job. The left half handles logic, rules, structure, and formatting. The right half handles ideas, tone, and creative work such as lyrics and visuals. They cross-check each other's blind spots. When both agree, a bridge step blends their work into one final answer. If they still disagree after 3 rounds, the stack stops and asks the human (Shane's three-strike rule). It is the back-and-forth between Gemini and Grok that Shane does by hand, written down so it can run on its own.
+Hemisbrain Stack builds one answer in four sequential passes:
 
-## v1 demo
+1. **Left Hemisphere**: logic, rules, constraints, and clean structure.
+2. **Right Hemisphere**: creative ideas, tone, rhythm, and visuals.
+3. **Cross-Check**: finds blind spots and conflicts between the Left and Right passes.
+4. **Bridge Output**: blends both sides into one finished answer.
 
-The v1 demo is a FakeAI demo: it plays back a pre-loaded scenario deck and uses no API keys. Each scenario runs in four steps: left pass, right pass, cross-check, and bridge output.
+The current build runs live first, using Perchance's built-in `ai-text-plugin`. Each pass has a 45-second timeout, and the whole run has a 120-second timeout. If the AI fails, returns empty output, times out, or is unavailable, the page automatically shows the closest of three pre-loaded demo scenarios: Bot card thumbnail, Southern rap chorus, and Play Store rejection. Clicking an example loads that scenario instantly. The status badge shows **Live AI** or **Demo Fallback**. No API keys are needed.
 
-- Live demo on Perchance: https://perchance.org/hemisbrain
+- Perchance (live AI with demo fallback): https://perchance.org/hemisbrain
 - GitHub Pages showcase: https://youmakeai.github.io/hemisbrain/
 
-The showcase loads the same deck, plays a chosen scenario step by step in the same style as the Perchance demo, and can also step through it one card at a time.
+The GitHub Pages showcase serves the same interface. Perchance's AI plugin is not available there, so running a request on GitHub Pages uses the demo fallback.
 
-## Blueprint and deck
+## Documentation
 
-- [`BLUEPRINT.md`](BLUEPRINT.md): the Hemisbrain Stack blueprint. Roles and rules for LEFT, RIGHT, the cross-check, and BRIDGE, the 3-round stop, the data flow, and how the deck maps to it.
-- [`deck/hemisbrain-deck-v1.json`](deck/hemisbrain-deck-v1.json): the v1 scenario deck, taken from the Perchance demo. 3 scenarios: Bot card thumbnail, Southern rap chorus, and Play Store rejection.
-- [`docs/`](docs/): the static showcase page (`docs/index.html`) and its copy of the deck (`docs/hemisbrain-deck-v1.json`).
+- [`src/docs/debrief.md`](src/docs/debrief.md): how the current build works, its data flow, and design decisions.
+- [`BLUEPRINT.md`](BLUEPRINT.md): the original v1 stack blueprint, including the 3-round stop. It describes the earlier demo-only version.
+- [`deck/hemisbrain-deck-v1.json`](deck/hemisbrain-deck-v1.json): the v1 scenario deck. The current interface has these three scenarios embedded in it.
 
-Each scenario in the deck has `id`, `title`, `tags`, `prompt`, `left`, `right`, `cross_check`, `bridge`, and `agreement`.
+## Screenshots
 
-To view the showcase locally:
+![Hemisbrain desktop screenshot](src/shots/hemisbrain-desktop.png)
+
+## Repository structure
+
+```text
+hemisbrain/
+├── README.md
+├── BLUEPRINT.md                     original v1 stack blueprint
+├── main.pjs                         Perchance Lists panel: $meta and ai-text-plugin import
+├── index.html                       current four-pass app, as exported from Perchance
+├── docs/
+│   ├── index.html                   GitHub Pages copy of the current app
+│   └── hemisbrain-deck-v1.json      retained copy of the v1 scenario deck
+├── deck/
+│   └── hemisbrain-deck-v1.json
+├── map/
+│   └── hemisbrain-map-v1.json       19-entry tool map used by the parked Worker
+├── src/
+│   ├── CURRENT_TASK.md              notes on the latest Perchance update
+│   ├── hemisbrain-map-v1.json       copy of the tool map from the Perchance export
+│   ├── index.js                     parked link-router Worker entry point
+│   ├── router.js                    parked Worker's pick/verify router, comment-free
+│   ├── shots/
+│   │   ├── hemisbrain-desktop.png
+│   │   └── hemisbrain-mobile.png
+│   ├── docs/
+│   │   ├── debrief.md
+│   │   ├── dump.md                  source dump of main.pjs and index.html
+│   │   ├── howto_debrief.txt        rules for debrief files and code comments
+│   │   └── ...                      earlier repository snapshot included in the export
+│   ├── gh-repo.json                 public GitHub metadata from the export
+│   ├── gh-root.json
+│   ├── gh-search.json
+│   └── hemisbrain.zip               archived earlier repository snapshot
+├── test/
+│   └── worker.test.js               parked link-router Worker tests
+├── wrangler.toml
+├── package.json
+├── package-lock.json
+└── .gitignore
+```
+
+To view the GitHub Pages showcase locally:
 
 ```sh
 python3 -m http.server 8000 --directory docs
@@ -27,12 +72,12 @@ python3 -m http.server 8000 --directory docs
 
 Then open http://localhost:8000/.
 
-## Experimental: tool router (parked)
+## Parked side piece: link-router Worker
 
-This repo also holds an earlier experiment: a Cloudflare Worker that acts as a tool router. It is parked and is not the Hemisbrain Stack.
+This earlier Cloudflare Worker is parked. It is not the Hemisbrain Stack and is not deployed.
 
-The Worker reads a thin tool map, `map/hemisbrain-map-v1.json`. Model 1 (Gemini by default) picks a tool from the map, the Worker checks that the picked id exists, and model 2 (Grok by default) approves or rejects the pick. A rejection sends the reason back to model 1. After 3 failed rounds it returns `needs_human_review` with the round history. It exposes `GET /map`, `POST /route`, and an OpenAI-compatible `POST /v1/chat/completions`. Model base URLs and names are set in `wrangler.toml`, and the API keys are Wrangler secrets (`MODEL1_API_KEY`, `MODEL2_API_KEY`). It is not deployed.
+The Worker reads `map/hemisbrain-map-v1.json`. Model 1 (Gemini by default) picks a tool from the map, the Worker checks that the picked id exists, and model 2 (Grok by default) approves or rejects the pick. A rejection sends the reason back to model 1. After 3 failed rounds it returns `needs_human_review` with the round history. It exposes `GET /map`, `POST /route`, and an OpenAI-compatible `POST /v1/chat/completions`. Model base URLs and names are set in `wrangler.toml`, and the API keys are Wrangler secrets (`MODEL1_API_KEY`, `MODEL2_API_KEY`).
 
-Files: `map/hemisbrain-map-v1.json`, `src/index.js`, `src/router.js`, `test/worker.test.js`, `wrangler.toml`. Tests: `npm install && npm test` (Node.js 20 or newer).
+Files: [`src/index.js`](src/index.js), [`src/router.js`](src/router.js), `map/hemisbrain-map-v1.json`, `test/worker.test.js`, `wrangler.toml`, `package.json`, and `package-lock.json`. The four-pass app does not load these files. Tests: `npm install && npm test` (Node.js 20 or newer).
 
 Created by Shane Kanode (DroidShane), YouMake AI.

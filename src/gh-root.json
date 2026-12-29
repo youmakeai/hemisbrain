@@ -1,0 +1,130 @@
+[
+  {
+    "name": ".gitignore",
+    "path": ".gitignore",
+    "sha": "8213f9918a712caeb097af0ae26a09e0b1d33d2a",
+    "size": 59,
+    "url": "https://api.github.com/repos/youmakeai/hemisbrain/contents/.gitignore?ref=main",
+    "html_url": "https://github.com/youmakeai/hemisbrain/blob/main/.gitignore",
+    "git_url": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/8213f9918a712caeb097af0ae26a09e0b1d33d2a",
+    "download_url": "https://raw.githubusercontent.com/youmakeai/hemisbrain/main/.gitignore",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/youmakeai/hemisbrain/contents/.gitignore?ref=main",
+      "git": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/8213f9918a712caeb097af0ae26a09e0b1d33d2a",
+      "html": "https://github.com/youmakeai/hemisbrain/blob/main/.gitignore"
+    }
+  },
+  {
+    "name": "README.md",
+    "path": "README.md",
+    "sha": "fe07f13adb36c8bff4da19855f13bc9cde93f2a9",
+    "size": 5085,
+    "url": "https://api.github.com/repos/youmakeai/hemisbrain/contents/README.md?ref=main",
+    "html_url": "https://github.com/youmakeai/hemisbrain/blob/main/README.md",
+    "git_url": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/fe07f13adb36c8bff4da19855f13bc9cde93f2a9",
+    "download_url": "https://raw.githubusercontent.com/youmakeai/hemisbrain/main/README.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/youmakeai/hemisbrain/contents/README.md?ref=main",
+      "git": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/fe07f13adb36c8bff4da19855f13bc9cde93f2a9",
+      "html": "https://github.com/youmakeai/hemisbrain/blob/main/README.md"
+    }
+  },
+  {
+    "name": "map",
+    "path": "map",
+    "sha": "730a04e199ab696649b91a8be849840abb00998c",
+    "size": 0,
+    "url": "https://api.github.com/repos/youmakeai/hemisbrain/contents/map?ref=main",
+    "html_url": "https://github.com/youmakeai/hemisbrain/tree/main/map",
+    "git_url": "https://api.github.com/repos/youmakeai/hemisbrain/git/trees/730a04e199ab696649b91a8be849840abb00998c",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/youmakeai/hemisbrain/contents/map?ref=main",
+      "git": "https://api.github.com/repos/youmakeai/hemisbrain/git/trees/730a04e199ab696649b91a8be849840abb00998c",
+      "html": "https://github.com/youmakeai/hemisbrain/tree/main/map"
+    }
+  },
+  {
+    "name": "package-lock.json",
+    "path": "package-lock.json",
+    "sha": "937d68d22be47f71d7f56508322858059c588ca1",
+    "size": 54564,
+    "url": "https://api.github.com/repos/youmakeai/hemisbrain/contents/package-lock.json?ref=main",
+    "html_url": "https://github.com/youmakeai/hemisbrain/blob/main/package-lock.json",
+    "git_url": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/937d68d22be47f71d7f56508322858059c588ca1",
+    "download_url": "https://raw.githubusercontent.com/youmakeai/hemisbrain/main/package-lock.json",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/youmakeai/hemisbrain/contents/package-lock.json?ref=main",
+      "git": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/937d68d22be47f71d7f56508322858059c588ca1",
+      "html": "https://github.com/youmakeai/hemisbrain/blob/main/package-lock.json"
+    }
+  },
+  {
+    "name": "package.json",
+    "path": "package.json",
+    "sha": "27732434bc172610ddacf52eddccfca65421c589",
+    "size": 338,
+    "url": "https://api.github.com/repos/youmakeai/hemisbrain/contents/package.json?ref=main",
+    "html_url": "https://github.com/youmakeai/hemisbrain/blob/main/package.json",
+    "git_url": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/27732434bc172610ddacf52eddccfca65421c589",
+    "download_url": "https://raw.githubusercontent.com/youmakeai/hemisbrain/main/package.json",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/youmakeai/hemisbrain/contents/package.json?ref=main",
+      "git": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/27732434bc172610ddacf52eddccfca65421c589",
+      "html": "https://github.com/youmakeai/hemisbrain/blob/main/package.json"
+    }
+  },
+  {
+    "name": "src",
+    "path": "src",
+    "sha": "ef7d160e11d7af031642112a926c80e653cdd4df",
+    "size": 0,
+    "url": "https://api.github.com/repos/youmakeai/hemisbrain/contents/src?ref=main",
+    "html_url": "https://github.com/youmakeai/hemisbrain/tree/main/src",
+    "git_url": "https://api.github.com/repos/youmakeai/hemisbrain/git/trees/ef7d160e11d7af031642112a926c80e653cdd4df",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/youmakeai/hemisbrain/contents/src?ref=main",
+      "git": "https://api.github.com/repos/youmakeai/hemisbrain/git/trees/ef7d160e11d7af031642112a926c80e653cdd4df",
+      "html": "https://github.com/youmakeai/hemisbrain/tree/main/src"
+    }
+  },
+  {
+    "name": "test",
+    "path": "test",
+    "sha": "1d3e1508888abcf2d9c7214ae041517546b244a9",
+    "size": 0,
+    "url": "https://api.github.com/repos/youmakeai/hemisbrain/contents/test?ref=main",
+    "html_url": "https://github.com/youmakeai/hemisbrain/tree/main/test",
+    "git_url": "https://api.github.com/repos/youmakeai/hemisbrain/git/trees/1d3e1508888abcf2d9c7214ae041517546b244a9",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/youmakeai/hemisbrain/contents/test?ref=main",
+      "git": "https://api.github.com/repos/youmakeai/hemisbrain/git/trees/1d3e1508888abcf2d9c7214ae041517546b244a9",
+      "html": "https://github.com/youmakeai/hemisbrain/tree/main/test"
+    }
+  },
+  {
+    "name": "wrangler.toml",
+    "path": "wrangler.toml",
+    "sha": "18b4d873016f60897efc040f677a24b1c7cf3f0b",
+    "size": 460,
+    "url": "https://api.github.com/repos/youmakeai/hemisbrain/contents/wrangler.toml?ref=main",
+    "html_url": "https://github.com/youmakeai/hemisbrain/blob/main/wrangler.toml",
+    "git_url": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/18b4d873016f60897efc040f677a24b1c7cf3f0b",
+    "download_url": "https://raw.githubusercontent.com/youmakeai/hemisbrain/main/wrangler.toml",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/youmakeai/hemisbrain/contents/wrangler.toml?ref=main",
+      "git": "https://api.github.com/repos/youmakeai/hemisbrain/git/blobs/18b4d873016f60897efc040f677a24b1c7cf3f0b",
+      "html": "https://github.com/youmakeai/hemisbrain/blob/main/wrangler.toml"
+    }
+  }
+]

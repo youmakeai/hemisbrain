@@ -1,0 +1,9 @@
+$meta
+  title = Hemisbrain v1 Live Demo
+  description = Dual-hemisphere AI flow with Left rules, Right creativity, Cross-Check, and Bridge output. Runs live with Perchance AI and falls back to pre-loaded scenarios.
+  tags = hemisbrain, dual-model, ai, demo, youmake
+
+generateText = {import:ai-text-plugin}
+
+
+

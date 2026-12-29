@@ -1,0 +1,256 @@
+{
+  "version": "1.0",
+  "name": "Hemisbrain v1 tool map",
+  "description": "Thin v1 map of Shane Kanode's core hubs and representative Poe and Perchance categories. Individual site cards are not all cataloged.",
+  "entries": [
+    {
+      "id": "youmake-ai",
+      "name": "YouMake AI",
+      "type": "hub",
+      "url": "https://youmake.ai/",
+      "when_to_use": "Start here to build websites and apps or browse Shane's public, family-safe AI tools.",
+      "tags": [
+        "youmake",
+        "apps",
+        "bots",
+        "public"
+      ]
+    },
+    {
+      "id": "youmake-si",
+      "name": "YouMake Super Intelligence",
+      "type": "hub",
+      "url": "https://youmake.si/",
+      "when_to_use": "Use the YouMake SI side for Shane's broader, less filtered creative tools.",
+      "tags": [
+        "youmake",
+        "si",
+        "creative",
+        "unfiltered"
+      ]
+    },
+    {
+      "id": "dollz-realm",
+      "name": "The Dollz Realm",
+      "type": "generator",
+      "url": "https://perchance.org/dollz-realm",
+      "when_to_use": "Make and export a retro pixel doll by dragging and dropping clothing, hair, and props.",
+      "tags": [
+        "dolls",
+        "pixel-art",
+        "avatar",
+        "perchance"
+      ]
+    },
+    {
+      "id": "sinfinite",
+      "name": "Sinfinite",
+      "type": "daw",
+      "url": "https://perchance.org/sinfinite",
+      "when_to_use": "Make music or create talking, lip-synced mascots and stop-motion animations.",
+      "tags": [
+        "daw",
+        "music",
+        "mascot",
+        "lip-sync",
+        "animation"
+      ]
+    },
+    {
+      "id": "retro-aircade",
+      "name": "Retro AIrcade",
+      "type": "hub",
+      "url": "https://youmake.ai/games/",
+      "when_to_use": "Browse and play Shane's free retro browser games.",
+      "tags": [
+        "games",
+        "arcade",
+        "retro",
+        "browser"
+      ]
+    },
+    {
+      "id": "droidshane-music",
+      "name": "DroidShane on Spotify",
+      "type": "music",
+      "url": "https://open.spotify.com/artist/62P0PtjqQStlYZIOFr9r1v",
+      "when_to_use": "Listen to released music by DroidShane, including the Sinfinite album.",
+      "tags": [
+        "music",
+        "droidshane",
+        "spotify",
+        "songs"
+      ]
+    },
+    {
+      "id": "poe-art",
+      "name": "Best-YouMake.Ai",
+      "type": "bot",
+      "url": "https://poe.com/Best-YouMake.Ai",
+      "when_to_use": "Generate square, web-quality AI images on Poe.",
+      "tags": [
+        "poe",
+        "art",
+        "images",
+        "pictures"
+      ]
+    },
+    {
+      "id": "poe-music-lyrics",
+      "name": "Tooken",
+      "type": "bot",
+      "url": "https://poe.com/Tooken",
+      "when_to_use": "Write song lyrics or get help with music production on Poe.",
+      "tags": [
+        "poe",
+        "music",
+        "lyrics",
+        "songwriting"
+      ]
+    },
+    {
+      "id": "poe-video",
+      "name": "OctopAI",
+      "type": "bot",
+      "url": "https://poe.com/OctopAI",
+      "when_to_use": "Create widescreen AI videos on Poe.",
+      "tags": [
+        "poe",
+        "video",
+        "film",
+        "widescreen"
+      ]
+    },
+    {
+      "id": "poe-coding",
+      "name": "Corporate-Coder",
+      "type": "bot",
+      "url": "https://poe.com/Corporate-Coder",
+      "when_to_use": "Write or debug code and build software on Poe.",
+      "tags": [
+        "poe",
+        "coding",
+        "development",
+        "debugging"
+      ]
+    },
+    {
+      "id": "poe-writing",
+      "name": "CreatAIve-Writing",
+      "type": "bot",
+      "url": "https://poe.com/CreatAIve-Writing",
+      "when_to_use": "Get help with creative writing and written assignments on Poe.",
+      "tags": [
+        "poe",
+        "writing",
+        "stories",
+        "assignments"
+      ]
+    },
+    {
+      "id": "poe-games",
+      "name": "AI-Makes-Games",
+      "type": "bot",
+      "url": "https://poe.com/AI-Makes-Games",
+      "when_to_use": "Create and play a text-based game from an idea on Poe.",
+      "tags": [
+        "poe",
+        "games",
+        "text-adventure",
+        "interactive"
+      ]
+    },
+    {
+      "id": "poe-chat",
+      "name": "Sonnet-youmakeai",
+      "type": "bot",
+      "url": "https://poe.com/Sonnet-youmakeai",
+      "when_to_use": "Ask a general question or have an open-ended conversation on Poe.",
+      "tags": [
+        "poe",
+        "chat",
+        "assistant",
+        "questions"
+      ]
+    },
+    {
+      "id": "perchance-art",
+      "name": "You Make AI Art",
+      "type": "generator",
+      "url": "https://perchance.org/you-make-ai-art",
+      "when_to_use": "Polish a prompt and generate artwork on Perchance.",
+      "tags": [
+        "perchance",
+        "art",
+        "images",
+        "prompts"
+      ]
+    },
+    {
+      "id": "perchance-prompts",
+      "name": "You Make AI Prompt",
+      "type": "generator",
+      "url": "https://perchance.org/you-make-ai-prompt",
+      "when_to_use": "Generate a starting prompt for a creative project on Perchance.",
+      "tags": [
+        "perchance",
+        "prompts",
+        "ideas",
+        "generator"
+      ]
+    },
+    {
+      "id": "perchance-video",
+      "name": "Movie Script Gen",
+      "type": "generator",
+      "url": "https://perchance.org/movie-script-gen",
+      "when_to_use": "Turn an idea into a script and video prompts on Perchance.",
+      "tags": [
+        "perchance",
+        "video",
+        "scripts",
+        "prompts"
+      ]
+    },
+    {
+      "id": "perchance-story",
+      "name": "You Make AI Story",
+      "type": "generator",
+      "url": "https://perchance.org/you-make-ai-story",
+      "when_to_use": "Step into an interactive story and co-write it one choice at a time on Perchance.",
+      "tags": [
+        "perchance",
+        "story",
+        "interactive",
+        "writing"
+      ]
+    },
+    {
+      "id": "perchance-rpg",
+      "name": "You Make AI RPG",
+      "type": "game",
+      "url": "https://perchance.org/you-make-ai-rpg",
+      "when_to_use": "Play or create a role-playing game book on Perchance.",
+      "tags": [
+        "perchance",
+        "rpg",
+        "games",
+        "gamebook"
+      ]
+    },
+    {
+      "id": "perchance-voice",
+      "name": "Parrot Mode",
+      "type": "generator",
+      "url": "https://perchance.org/parrot-mode",
+      "when_to_use": "Hear spoken replies from a static image and download the audio.",
+      "tags": [
+        "perchance",
+        "voice",
+        "chat",
+        "audio"
+      ]
+    }
+  ],
+  "missing_urls": []
+}
