@@ -1,176 +1,38 @@
 # Hemisbrain
 
-Hemisbrain is the YouMake dual-model router: two models cross-check each other, and one front door routes requests to the right YouMake tool (Poe bots, Perchance generators, youmake.ai, youmake.si, Sinfinite, The Dollz Realm, Retro AIrcade, and DroidShane music).
+Hemisbrain Stack is one AI brain made of two halves that work on the same job. The left half handles logic, rules, structure, and formatting. The right half handles ideas, tone, and creative work such as lyrics and visuals. They cross-check each other's blind spots. When both agree, a bridge step blends their work into one final answer. If they still disagree after 3 rounds, the stack stops and asks the human (Shane's three-strike rule). It is the back-and-forth between Gemini and Grok that Shane does by hand, written down so it can run on its own.
 
-This repo holds the v1 tool map and the first version of the Hemisbrain Cloudflare Worker.
+## v1 demo
 
-## v1 map
+The v1 demo is a FakeAI demo: it plays back a pre-loaded scenario deck and uses no API keys. Each scenario runs in four steps: left pass, right pass, cross-check, and bridge output.
 
-`map/hemisbrain-map-v1.json` is a deliberately thin tool map covering the core hubs and top Poe and Perchance categories only. It is a single file that both the Cloudflare Worker and a future MCP server read.
+- Live demo on Perchance: https://perchance.org/hemisbrain
+- GitHub Pages showcase: https://youmakeai.github.io/hemisbrain/
 
-Each entry has:
+The showcase loads the same deck, plays a chosen scenario step by step in the same style as the Perchance demo, and can also step through it one card at a time.
 
-- `id`: stable identifier
-- `name`: display name
-- `type`: one of hub, generator, bot, daw, game, music
-- `url`: live URL (null if not yet confirmed, and listed in `missing_urls`)
-- `when_to_use`: one short line describing when to route here
-- `tags`: 3 to 5 keywords
+## Blueprint and deck
 
-## How the Worker routes
+- [`BLUEPRINT.md`](BLUEPRINT.md): the Hemisbrain Stack blueprint. Roles and rules for LEFT, RIGHT, the cross-check, and BRIDGE, the 3-round stop, the data flow, and how the deck maps to it.
+- [`deck/hemisbrain-deck-v1.json`](deck/hemisbrain-deck-v1.json): the v1 scenario deck, taken from the Perchance demo. 3 scenarios: Bot card thumbnail, Southern rap chorus, and Play Store rejection.
+- [`docs/`](docs/): the static showcase page (`docs/index.html`) and its copy of the deck (`docs/hemisbrain-deck-v1.json`).
 
-1. Model 1 (the picker, Gemini by default) gets the user's request and the map entries, and returns a pick as JSON: `{"id": "...", "reason": "..."}`.
-2. The Worker checks that the picked `id` exists in the map. An unknown id counts as a failed round.
-3. Model 2 (the verifier, Grok by default) gets the request, the map, and the pick, and returns `{"decision": "approve" | "reject", "reason": "..."}`.
-4. On a reject, the reason is fed back to model 1 and it picks again.
-5. After 3 failed rounds the Worker stops and returns `needs_human_review` with the full round history instead of guessing (Shane's three-step failure rule).
+Each scenario in the deck has `id`, `title`, `tags`, `prompt`, `left`, `right`, `cross_check`, `bridge`, and `agreement`.
 
-## Files
-
-- `map/hemisbrain-map-v1.json`: the tool map
-- `src/index.js`: Worker entry and HTTP endpoints
-- `src/router.js`: the pick, verify, retry loop
-- `test/worker.test.js`: tests with mocked model calls
-- `wrangler.toml`: Worker config and model settings
-
-## Setup
-
-Requires Node.js 20 or newer.
+To view the showcase locally:
 
 ```sh
-npm install
-npm test
+python3 -m http.server 8000 --directory docs
 ```
 
-### Model settings
+Then open http://localhost:8000/.
 
-Base URLs and model names are plain vars in `wrangler.toml`:
+## Experimental: tool router (parked)
 
-| Var | Default |
-| --- | --- |
-| `MODEL1_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` (Gemini, OpenAI-compatible) |
-| `MODEL1_MODEL` | `gemini-3.8-flash` |
-| `MODEL2_BASE_URL` | `https://api.x.ai/v1` (xAI) |
-| `MODEL2_MODEL` | `grok-4.3` |
+This repo also holds an earlier experiment: a Cloudflare Worker that acts as a tool router. It is parked and is not the Hemisbrain Stack.
 
-API keys are Wrangler secrets and are never committed:
+The Worker reads a thin tool map, `map/hemisbrain-map-v1.json`. Model 1 (Gemini by default) picks a tool from the map, the Worker checks that the picked id exists, and model 2 (Grok by default) approves or rejects the pick. A rejection sends the reason back to model 1. After 3 failed rounds it returns `needs_human_review` with the round history. It exposes `GET /map`, `POST /route`, and an OpenAI-compatible `POST /v1/chat/completions`. Model base URLs and names are set in `wrangler.toml`, and the API keys are Wrangler secrets (`MODEL1_API_KEY`, `MODEL2_API_KEY`). It is not deployed.
 
-```sh
-npx wrangler secret put MODEL1_API_KEY   # Gemini API key from Google AI Studio
-npx wrangler secret put MODEL2_API_KEY   # xAI API key from console.x.ai
-```
-
-For local development, put the same two keys in a `.dev.vars` file (git-ignored):
-
-```
-MODEL1_API_KEY=...
-MODEL2_API_KEY=...
-```
-
-### Run locally
-
-```sh
-npx wrangler dev
-```
-
-### Deploy
-
-```sh
-npx wrangler login
-npx wrangler deploy
-```
-
-## Endpoints
-
-### `GET /map`
-
-Returns `map/hemisbrain-map-v1.json`.
-
-### `POST /route`
-
-Request:
-
-```json
-{ "request": "I want to make a song" }
-```
-
-Approved response:
-
-```json
-{
-  "status": "approved",
-  "tool": {
-    "id": "sinfinite",
-    "name": "Sinfinite",
-    "type": "daw",
-    "url": "https://perchance.org/sinfinite",
-    "when_to_use": "Make music or create talking, lip-synced mascots and stop-motion animations."
-  },
-  "rounds_used": 1,
-  "rounds": [
-    {
-      "round": 1,
-      "pick": { "id": "sinfinite", "reason": "..." },
-      "valid_id": true,
-      "verdict": "approve",
-      "verifier_reason": "..."
-    }
-  ]
-}
-```
-
-After 3 failed rounds:
-
-```json
-{
-  "status": "needs_human_review",
-  "message": "Needs human review: no pick was approved after 3 rounds.",
-  "tool": null,
-  "rounds_used": 3,
-  "rounds": [ ... ]
-}
-```
-
-Each round's `verdict` is `approve`, `reject`, or `invalid` (the picker returned no usable id, or an id that is not in the map).
-
-### `POST /v1/chat/completions`
-
-OpenAI-compatible, so n8n, Flowise, Dify, and other chat clients can call it. The latest `user` message is the request. Streaming is not supported.
-
-Request:
-
-```json
-{
-  "model": "hemisbrain",
-  "messages": [{ "role": "user", "content": "I want to make a song" }]
-}
-```
-
-Response: a standard `chat.completion` object. The assistant message content is the chosen tool's name, URL, and `when_to_use`, one per line, or the "Needs human review" message. The full routing result, including round history, is in the extra `hemisbrain` field.
-
-```json
-{
-  "id": "chatcmpl-...",
-  "object": "chat.completion",
-  "created": 1798570305,
-  "model": "hemisbrain",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "Sinfinite\nhttps://perchance.org/sinfinite\nMake music or create talking, lip-synced mascots and stop-motion animations."
-      },
-      "finish_reason": "stop"
-    }
-  ],
-  "usage": { "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0 },
-  "hemisbrain": { "status": "approved", "tool": { ... }, "rounds_used": 1, "rounds": [ ... ] }
-}
-```
-
-### Errors
-
-Errors use the OpenAI shape `{ "error": { "message": "...", "type": "..." } }`: 400 for bad input, 404 for unknown paths, 405 for the wrong method, 500 when an API key secret is missing, and 502 when a model provider fails.
+Files: `map/hemisbrain-map-v1.json`, `src/index.js`, `src/router.js`, `test/worker.test.js`, `wrangler.toml`. Tests: `npm install && npm test` (Node.js 20 or newer).
 
 Created by Shane Kanode (DroidShane), YouMake AI.
