@@ -2,7 +2,7 @@
 
 ## System Overview & Data Flow
 
-User-facing behavior (source of truth for the on-page tutorial): type any request and press Run to get four sequential AI passes — Left Hemisphere (logic, rules, constraints, clean structure), Right Hemisphere (creative ideas, tone, rhythm, visuals), Cross-Check (blind spots and conflicts between the two), and Bridge Output (one finished, clean answer). A status badge at the top reads "Live AI" when all four passes succeeded or "Demo Fallback" when a pre-loaded scenario is shown. Clicking one of the three example chips loads that scenario instantly without an AI call. If `ai-text-plugin` fails, returns empty output, times out, or is unavailable, the generator automatically renders the closest pre-loaded scenario and badges the run "Demo Fallback". No API keys are required.
+User-facing behavior (source of truth for the on-page tutorial): type any request and press Run to get four sequential AI passes — Left Hemisphere (logic, rules, constraints, clean structure), Right Hemisphere (creative ideas, tone, rhythm, visuals), Cross-Check (blind spots and conflicts between the two), and Bridge Output (one finished, clean answer). The top-right badge is a link to `https://perchance.org/hemisbrain` (`target="_blank" rel="noopener"`) reading "Live AI" when live or "Demo Fallback · Live ↗" when a pre-loaded scenario is shown. Clicking one of the three example chips loads that scenario instantly without an AI call. If `ai-text-plugin` fails, returns empty output, times out, or is unavailable, the generator automatically renders the closest pre-loaded scenario and badges the run "Demo Fallback". Two dark-mode buttons above `.hb-foot`, "Logo Creator" and "Image Creation", call `root.generateImage` on the current Bridge Output (or input box if empty) with a wrap prompt for a clean minimal centered vector logo or a crisp finished scene; on failure, timeout, or missing image plugin they show "Unable to generate here, try Perchance gen for a free draft version." with a link to `https://perchance.org/hemisbrain`. A `.hb-footer` row below `.hb-foot` links to Perchance/YouMake tools using verified URLs from `src/hemisbrain-map-v1.json`. No API keys are required.
 
 ```text
 hemisbrain/
@@ -11,18 +11,20 @@ hemisbrain/
 │   │   ├── title = Hemisbrain v1 Live Demo
 │   │   ├── description
 │   │   └── tags
-│   └── generateText = {import:ai-text-plugin}
+│   ├── generateText = {import:ai-text-plugin}
+│   └── generateImage = {import:text-to-image-plugin}
 │
 ├── index.html  (HTML panel — all markup, styles, and JS)
 │   ├── <style>
 │   │   ├── body text-align reset
 │   │   ├── #hb-app, .hb-wrap, .hb-head, .hb-title, .hb-sub
-│   │   ├── #hb-badge (.live / .demo)
+│   │   ├── #hb-badge (link to live Perchance, .live / .demo)
 │   │   ├── #hb-status, .hb-spinner, @keyframes hb-spin
 │   │   ├── #hb-chips, .hb-chip, .hb-row, #hb-input, #hb-run-btn
 │   │   ├── #hb-log, .hb-card, .hb-card-head, .hb-card-title,
 │   │   │   .hb-card-role, .hb-card-body (.pending)
-│   │   ├── .hb-foot
+│   │   ├── .hb-actions, .hb-action-btn, #hb-image-ctn, .hb-img-warn
+│   │   ├── .hb-foot, .hb-footer (verified Perchance/YouMake links)
 │   │   └── @media (max-width: 480px)
 │   ├── DOM sections
 │   │   ├── #hb-app > .hb-wrap
@@ -31,18 +33,21 @@ hemisbrain/
 │   │   │   ├── #hb-chips (3 instant example buttons)
 │   │   │   ├── .hb-row (#hb-input + #hb-run-btn)
 │   │   │   ├── #hb-log (four card slots)
-│   │   │   └── .hb-foot (on-page tutorial)
+│   │   │   ├── .hb-actions (Logo Creator, Image Creation)
+│   │   │   ├── #hb-image-ctn (inline image / fallback notice)
+│   │   │   ├── .hb-foot (on-page tutorial)
+│   │   │   └── .hb-footer (Perchance/YouMake tool links)
 │   └── <script>
 │       ├── data
 │       │   ├── hbData (3 scenarios: bot-card, song-hook, app-fix;
 │       │   │   each with tags, keywords, prompt, left, right,
 │       │   │   challenge, bridge)
 │       │   ├── hbSteps (4 card labels, roles, border colors)
-│       │   └── HB_STEP_TIMEOUT, HB_TOTAL_TIMEOUT
+│       │   └── HB_STEP_TIMEOUT, HB_TOTAL_TIMEOUT, HB_IMAGE_TIMEOUT
 │       ├── state
 │       │   ├── hbBadgeEl, hbStatusEl, hbChipsCtn, hbInputEl,
-│       │   │   hbRunBtn, hbLogCtn
-│       │   └── hbBusy, hbRunId
+│       │   │   hbRunBtn, hbLogCtn, hbImageCtn, hbImageBtns
+│       │   └── hbBusy, hbImageBusy, hbRunId
 │       ├── matching & rendering
 │       │   ├── hbMatch(query)
 │       │   ├── hbSetBadge(mode)
@@ -54,10 +59,16 @@ hemisbrain/
 │       │   ├── hbAiStep(prompt, deadline, runId)
 │       │   ├── hbPrompts(request)
 │       │   └── hbRun()
+│       ├── image flow
+│       │   ├── hbBridgeText()
+│       │   ├── hbShowImageError()
+│       │   └── hbGenerateImage(kind)
 │       └── bindings
 │           ├── chip onclick -> hbShowDemo(s, ...)
 │           ├── #hb-run-btn onclick -> hbRun()
-│           └── #hb-input keydown Enter -> hbRun()
+│           ├── #hb-input keydown Enter -> hbRun()
+│           ├── #hb-logo-btn onclick -> hbGenerateImage("logo")
+│           └── #hb-image-btn onclick -> hbGenerateImage("scene")
 │
 └── src/  (shipped with the generator; JS here is not loaded by the live page)
     ├── hemisbrain-map-v1.json  (19-entry v1 tool map)
@@ -99,10 +110,13 @@ Run / Enter
 
 Chip click flow: `hbInputEl.value = s.prompt` -> `hbShowDemo(s, ...)` directly, with "Demo Fallback" badge and instant render (bypasses AI entirely).
 
+Image generation flow: `index.html -> hbGenerateImage(kind)` uses `index.html -> hbBridgeText()` (Bridge Output card if finished) or falls back to `hbInputEl.value`, wraps it as a minimal vector logo or crisp scene prompt, and calls `root.generateImage(prompt, {resolution})` with a 60 s (`HB_IMAGE_TIMEOUT`) race; success renders `result.dataUrl` in `#hb-image-ctn`, while missing plugin, error, empty result, or timeout calls `index.html -> hbShowImageError()` to display the inline notice and `https://perchance.org/hemisbrain` link.
+
 ## Architectural Decisions & Origin
 
 - Origin: this generator ports the dual-hemisphere concept from `youmakeai/hemisbrain` (Cloudflare Worker with a 19-entry v1 tool map and a Gemini-picker / Grok-verifier 3-round loop) into a Perchance-native four-pass content workflow. `src/hemisbrain-map-v1.json` and `src/router.js` are verbatim vendor copies kept as reference for the user's GitHub blueprint; the live page does not import or execute them.
-- Perchance syntax boundary: `main.pjs -> $meta` and `main.pjs -> generateText` hold metadata and the single `ai-text-plugin` import; all UI, CSS, and JS live in `index.html` as requested.
+- Perchance syntax boundary: `main.pjs -> $meta`, `main.pjs -> generateText`, and `main.pjs -> generateImage` hold metadata and the `ai-text-plugin` / `text-to-image-plugin` imports; all UI, CSS, and JS live in `index.html` as requested.
+- UI links: `index.html -> hbSetBadge()` sets the top-right `#hb-badge` anchor text ("Live AI" or "Demo Fallback · Live ↗") while keeping its `href="https://perchance.org/hemisbrain"` and `target="_blank" rel="noopener"`; `.hb-footer` lists verified URLs from `src/hemisbrain-map-v1.json`.
 - Live-first with deterministic fallback: `index.html -> hbRun()` uses `root.generateText` through `index.html -> hbAiStep()` so zero API keys or user-supplied secrets are needed. Four distinct role prompts in `index.html -> hbPrompts()` keep each pass scoped, with static role instructions first and append-only prior outputs before the varying request to stay prefix-cache-friendly.
 - Bounded latency and cancellation: `HB_STEP_TIMEOUT` (45s per pass) and `HB_TOTAL_TIMEOUT` (120s total) cap a stalled AI call; `hbRunId` in `index.html -> hbRun()` and `index.html -> hbAiStep()` discards stale completions.
 - Safe rendering: `index.html -> hbMakeCard()` writes model and scenario text with `textContent` rather than `innerHTML`, so raw AI output cannot break markup; `index.html -> hbSetStatus()` builds its spinner and text with DOM nodes.
@@ -126,5 +140,6 @@ Chip click flow: `hbInputEl.value = s.prompt` -> `hbShowDemo(s, ...)` directly, 
 - `index.html -> hbPrompts()` embeds prior pass text into steps 3 and 4; very long Left or Right replies could inflate the prompt. `index.html -> hbClean()` only strips fenced code blocks, not trailing headings.
 - Scenario deck anchor: `index.html -> hbData` holds the three scenarios (bot-card, song-hook, app-fix). If the user's JSON scenario deck in the GitHub repo changes, mirror its fields here so `index.html -> hbMatch()` and `index.html -> hbShowDemo()` stay aligned.
 - `src/router.js` must stay free of explanatory comments under the `howto_debrief` protocol; migrate any future comment intent here with a `filename.js -> functionOrObjectName()` anchor and no line numbers.
+- `index.html -> hbGenerateImage()` depends on `root.generateImage` from `main.pjs -> generateImage`; `HB_IMAGE_TIMEOUT` (60 s) bounds a stalled image call, and `index.html -> hbShowImageError()` handles unavailable plugin, errors, and timeouts with the inline notice plus live Perchance link.
 - `debrief.md` must stay under 30720 bytes; when adding notes past that cap, move older resolved dumps verbatim into `debrief_archive.md` without editing them.
 - Per RULE 6, update `.hb-foot` in `index.html` whenever user-facing behavior described here changes.

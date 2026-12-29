@@ -7,12 +7,23 @@ Hemisbrain Stack builds one answer in four sequential passes:
 3. **Cross-Check**: finds blind spots and conflicts between the Left and Right passes.
 4. **Bridge Output**: blends both sides into one finished answer.
 
-The current build runs live first, using Perchance's built-in `ai-text-plugin`. Each pass has a 45-second timeout, and the whole run has a 120-second timeout. If the AI fails, returns empty output, times out, or is unavailable, the page automatically shows the closest of three pre-loaded demo scenarios: Bot card thumbnail, Southern rap chorus, and Play Store rejection. Clicking an example loads that scenario instantly. The status badge shows **Live AI** or **Demo Fallback**. No API keys are needed.
+The current build runs live first, using Perchance's built-in `ai-text-plugin`. Two buttons, Logo Creator and Image Creation, make an image from the Bridge Output with Perchance's `text-to-image-plugin`. Each pass has a 45-second timeout, and the whole run has a 120-second timeout. If the AI fails, returns empty output, times out, or is unavailable, the page automatically shows the closest of three pre-loaded demo scenarios: Bot card thumbnail, Southern rap chorus, and Play Store rejection. Clicking an example loads that scenario instantly. The status badge shows **Live AI** or **Demo Fallback** and links to the live Perchance generator. A footer row links to Perchance and YouMake pages. No API keys are needed.
 
 - Perchance (live AI with demo fallback): https://perchance.org/hemisbrain
 - GitHub Pages showcase: https://youmakeai.github.io/hemisbrain/
 
 The GitHub Pages showcase serves the same interface. Perchance's AI plugin is not available there, so running a request on GitHub Pages uses the demo fallback.
+
+## Perchance thin loader + clone lock
+
+The Perchance HTML panel for `hemisbrain` is a thin loader, saved as [`perchance-panel.html`](perchance-panel.html). It loads `perchance-boot.js` from youmake.ai and [`docs/assets/js/dev-bridge.js`](docs/assets/js/dev-bridge.js) from GitHub Pages. The bridge checks where it is running before it loads anything:
+
+- On a `*.perchance.org` host, it mounts the app only when the generator slug is `hemisbrain`. Any other slug, such as a copied generator, shows "This page is not available here." instead.
+- On `youmakeai.github.io/hemisbrain/` and on localhost it is allowed. Any other host is blocked.
+
+When allowed, the bridge fetches the hosted app from `docs/app/` ([`hemisbrain-app.css`](docs/app/hemisbrain-app.css), [`hemisbrain-app.html`](docs/app/hemisbrain-app.html), [`hemisbrain-app.js`](docs/app/hemisbrain-app.js)) and injects it straight into the Perchance page, not into an iframe. The app code therefore runs in the Perchance page context and can still call `root.generateText` (ai-text-plugin) and `root.generateImage` (text-to-image-plugin). The bridge also removes the youmake.ai homepage mirror that `perchance-boot.js` inserts. The Lists panel ([`main.pjs`](main.pjs)) stays in Perchance unchanged.
+
+The full Perchance HTML panel export is kept as [`perchance-panel-full.html`](perchance-panel-full.html) and [`index.html`](index.html). The standalone GitHub Pages page, [`docs/index.html`](docs/index.html), loads the same `docs/app/` files, so the Perchance embed and GitHub Pages always show the same build. Loader URLs carry `?v=20261229a` to bypass caches.
 
 ## Documentation
 
@@ -30,10 +41,17 @@ The GitHub Pages showcase serves the same interface. Perchance's AI plugin is no
 hemisbrain/
 ├── README.md
 ├── BLUEPRINT.md                     original v1 stack blueprint
-├── main.pjs                         Perchance Lists panel: $meta and ai-text-plugin import
+├── main.pjs                         Perchance Lists panel: $meta, ai-text-plugin and text-to-image-plugin imports
 ├── index.html                       current four-pass app, as exported from Perchance
+├── perchance-panel.html             thin Perchance HTML panel (boot + bridge loader)
+├── perchance-panel-full.html        full Perchance HTML panel export, kept for reference
 ├── docs/
-│   ├── index.html                   GitHub Pages copy of the current app
+│   ├── index.html                   GitHub Pages standalone page, loads docs/app/
+│   ├── app/
+│   │   ├── hemisbrain-app.css       hosted app styles
+│   │   ├── hemisbrain-app.html      hosted app markup
+│   │   └── hemisbrain-app.js        hosted app logic (four passes, demo fallback, image buttons)
+│   ├── assets/js/dev-bridge.js      Perchance bridge with the host and slug lock
 │   └── hemisbrain-deck-v1.json      retained copy of the v1 scenario deck
 ├── deck/
 │   └── hemisbrain-deck-v1.json

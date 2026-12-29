@@ -21,6 +21,7 @@
   .hb-title { margin: 0; font-size: 22px; letter-spacing: -0.2px; }
   .hb-sub { margin: 2px 0 0; font-size: 12px; color: #9ca3af; }
   .hb-badge {
+    display: inline-block;
     font-size: 12px;
     font-weight: 600;
     padding: 5px 11px;
@@ -29,7 +30,10 @@
     border: 1px solid #3b3d5c;
     background: #1f2030;
     color: #a78bfa;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
   }
+  .hb-badge:hover { border-color: #a78bfa; background: #272340; }
   .hb-badge.live {
     background: rgba(16, 185, 129, 0.12);
     border-color: rgba(52, 211, 153, 0.45);
@@ -40,6 +44,49 @@
     border-color: rgba(245, 158, 11, 0.45);
     color: #fcd34d;
   }
+  .hb-badge.demo:hover { border-color: #fcd34d; }
+  .hb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+  .hb-action-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #2e3048;
+    background: #171826;
+    color: #e5e7eb;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  button.hb-action-btn { cursor: pointer; font-family: inherit; }
+  button.hb-action-btn:hover { border-color: #7c3aed; background: #1e1a33; }
+  button.hb-action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  #hb-image-ctn {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #141521;
+    border: 1px solid #22243a;
+  }
+  .hb-img-warn { font-size: 13px; line-height: 1.5; color: #fcd34d; }
+  .hb-img-warn a { color: #a78bfa; text-decoration: none; }
+  .hb-img-warn a:hover { text-decoration: underline; }
+  .hb-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #22243a;
+    font-size: 12px;
+  }
+  .hb-footer a { color: #a78bfa; text-decoration: none; }
+  .hb-footer a:hover { text-decoration: underline; }
   .hb-status {
     display: flex;
     align-items: center;
@@ -150,7 +197,7 @@
         <h2 class="hb-title">Hemisbrain</h2>
         <p class="hb-sub">Left rules &middot; Right creativity &middot; Cross-Check &middot; Bridge</p>
       </div>
-      <span id="hb-badge" class="hb-badge demo">Demo Fallback</span>
+      <a id="hb-badge" class="hb-badge demo" href="https://perchance.org/hemisbrain" target="_blank" rel="noopener">Demo Fallback &middot; Live &#8599;</a>
     </div>
     <p id="hb-status" class="hb-status">Ready &mdash; type a prompt or tap an example.</p>
 
@@ -163,7 +210,24 @@
 
     <div id="hb-log"></div>
 
+    <div class="hb-actions">
+      <button id="hb-logo-btn" class="hb-action-btn" type="button">Logo Creator</button>
+      <button id="hb-image-btn" class="hb-action-btn" type="button">Image Creation</button>
+    </div>
+    <div id="hb-image-ctn" hidden></div>
+
     <p class="hb-foot">Run builds four live AI passes: Left Hemisphere (rules &amp; structure), Right Hemisphere (creative ideas), Cross-Check (conflicts &amp; blind spots), and Bridge Output (the finished answer). No API keys are needed. If AI is unavailable, times out, or errors, the closest pre-loaded scenario appears automatically as Demo Fallback; clicking an example loads it instantly.</p>
+    <div class="hb-footer">
+      <a href="https://perchance.org/" target="_blank" rel="noopener">Perchance</a>
+      <a href="https://youmake.ai/" target="_blank" rel="noopener">YouMake AI</a>
+      <a href="https://youmake.si/" target="_blank" rel="noopener">YouMake SI</a>
+      <a href="https://perchance.org/sinfinite" target="_blank" rel="noopener">Sinfinite</a>
+      <a href="https://perchance.org/dollz-realm" target="_blank" rel="noopener">The Dollz Realm</a>
+      <a href="https://youmake.ai/games/" target="_blank" rel="noopener">Retro AIrcade</a>
+      <a href="https://open.spotify.com/artist/62P0PtjqQStlYZIOFr9r1v" target="_blank" rel="noopener">DroidShane Music</a>
+      <a href="https://perchance.org/you-make-ai-art" target="_blank" rel="noopener">You Make AI Art</a>
+      <a href="https://perchance.org/you-make-ai-story" target="_blank" rel="noopener">You Make AI Story</a>
+    </div>
   </div>
 </div>
 
@@ -213,6 +277,7 @@ const hbSteps = [
 
 const HB_STEP_TIMEOUT = 45000;
 const HB_TOTAL_TIMEOUT = 120000;
+const HB_IMAGE_TIMEOUT = 60000;
 
 const hbBadgeEl = document.getElementById("hb-badge");
 const hbStatusEl = document.getElementById("hb-status");
@@ -220,8 +285,11 @@ const hbChipsCtn = document.getElementById("hb-chips");
 const hbInputEl = document.getElementById("hb-input");
 const hbRunBtn = document.getElementById("hb-run-btn");
 const hbLogCtn = document.getElementById("hb-log");
+const hbImageCtn = document.getElementById("hb-image-ctn");
+const hbImageBtns = [document.getElementById("hb-logo-btn"), document.getElementById("hb-image-btn")];
 
 let hbBusy = false;
+let hbImageBusy = false;
 let hbRunId = 0;
 
 function hbMatch(query) {
@@ -261,7 +329,7 @@ hbData.forEach(s => {
 });
 
 function hbSetBadge(mode) {
-  hbBadgeEl.textContent = mode === "live" ? "Live AI" : "Demo Fallback";
+  hbBadgeEl.textContent = mode === "live" ? "Live AI" : "Demo Fallback \u00b7 Live \u2197";
   hbBadgeEl.className = "hb-badge " + (mode === "live" ? "live" : "demo");
 }
 
@@ -423,6 +491,84 @@ async function hbRun() {
 
 document.getElementById("hb-run-btn").onclick = hbRun;
 hbInputEl.addEventListener("keydown", e => { if (e.key === "Enter") hbRun(); });
+
+function hbBridgeText() {
+  const bodies = hbLogCtn.querySelectorAll(".hb-card-body");
+  if (bodies.length === 4 && !bodies[3].classList.contains("pending")) return bodies[3].textContent.trim();
+  return "";
+}
+
+function hbShowImageError() {
+  hbImageCtn.innerHTML = "";
+  const warn = document.createElement("div");
+  warn.className = "hb-img-warn";
+  warn.appendChild(document.createTextNode("Unable to generate here, try Perchance gen for a free draft version. "));
+  const link = document.createElement("a");
+  link.href = "https://perchance.org/hemisbrain";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "Open Perchance \u2197";
+  warn.appendChild(link);
+  hbImageCtn.appendChild(warn);
+}
+
+async function hbGenerateImage(kind) {
+  if (hbBusy || hbImageBusy) return;
+  const source = hbBridgeText() || hbInputEl.value.trim();
+  if (!source) { hbInputEl.focus(); return; }
+  const isLogo = kind === "logo";
+  const prompt = isLogo
+    ? "Clean minimal centered vector logo inspired by: " + source +
+      "\nFlat shapes, balanced negative space, one bold focal mark, crisp edges, plain light background, no text or letters."
+    : "Crisp finished illustration scene of: " + source +
+      "\nClean composition, polished lighting, sharp detail, cohesive color palette, no text or watermarks.";
+
+  hbImageBusy = true;
+  hbImageBtns.forEach(b => { b.disabled = true; });
+  hbImageCtn.hidden = false;
+  hbImageCtn.innerHTML = "";
+  const loading = document.createElement("div");
+  loading.className = "hb-card-body pending";
+  const sp = document.createElement("span");
+  sp.className = "hb-spinner";
+  loading.appendChild(sp);
+  loading.appendChild(document.createTextNode(isLogo ? "Creating logo..." : "Creating image..."));
+  hbImageCtn.appendChild(loading);
+
+  let timer;
+  try {
+    if (typeof root === "undefined" || typeof root.generateImage !== "function") {
+      throw new Error("AI image plugin unavailable");
+    }
+    const result = await Promise.race([
+      Promise.resolve(root.generateImage(prompt, { resolution: isLogo ? "512x512" : "768x768" })),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("timed out")), HB_IMAGE_TIMEOUT);
+      })
+    ]);
+    const dataUrl = typeof result === "string" ? result : result && result.dataUrl;
+    if (!dataUrl) throw new Error("no image returned");
+    hbImageCtn.innerHTML = "";
+    const title = document.createElement("div");
+    title.className = "hb-card-title";
+    title.textContent = isLogo ? "Logo Creator" : "Image Creation";
+    const img = document.createElement("img");
+    img.src = dataUrl;
+    img.alt = isLogo ? "Generated logo" : "Generated image";
+    img.style.cssText = "display:block;max-width:100%;height:auto;margin-top:8px;border-radius:10px;border:1px solid #22243a;";
+    hbImageCtn.appendChild(title);
+    hbImageCtn.appendChild(img);
+  } catch (e) {
+    hbShowImageError();
+  } finally {
+    clearTimeout(timer);
+    hbImageBusy = false;
+    hbImageBtns.forEach(b => { b.disabled = false; });
+  }
+}
+
+document.getElementById("hb-logo-btn").onclick = () => hbGenerateImage("logo");
+document.getElementById("hb-image-btn").onclick = () => hbGenerateImage("scene");
 </script>
 
 

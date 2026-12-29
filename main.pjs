@@ -4,6 +4,7 @@ $meta
   tags = hemisbrain, dual-model, ai, demo, youmake
 
 generateText = {import:ai-text-plugin}
+generateImage = {import:text-to-image-plugin}
 
 
 
