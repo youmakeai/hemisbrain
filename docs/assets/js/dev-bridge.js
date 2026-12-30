@@ -4,7 +4,7 @@
   window.__hemisbrainDevBridge = true;
 
   var BASE = "https://youmakeai.github.io/hemisbrain/";
-  var VERSION = "20261229a";
+  var VERSION = "20261229b";
   var PAGES_HOST = "youmakeai.github.io";
   var PAGES_PREFIX = "/hemisbrain/";
   var SLUG = "hemisbrain";

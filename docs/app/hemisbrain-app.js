@@ -51,12 +51,18 @@ const hbChipsCtn = document.getElementById("hb-chips");
 const hbInputEl = document.getElementById("hb-input");
 const hbRunBtn = document.getElementById("hb-run-btn");
 const hbLogCtn = document.getElementById("hb-log");
-const hbImageCtn = document.getElementById("hb-image-ctn");
+const hbImageCtn = document.getElementById("hb-media");
 const hbImageBtns = [document.getElementById("hb-logo-btn"), document.getElementById("hb-image-btn")];
 
 let hbBusy = false;
 let hbImageBusy = false;
 let hbRunId = 0;
+let hbLastMode = "normal";
+
+function hbSetMode(mode) {
+  hbLastMode = mode === "logo" ? "logo" : "normal";
+  document.getElementById("hb-image-btn").textContent = hbLastMode === "logo" ? "Make Logo" : "Image Gen";
+}
 
 function hbMatch(query) {
   const q = (query || "").toLowerCase().trim();
@@ -87,6 +93,7 @@ hbData.forEach(s => {
   b.type = "button";
   b.textContent = s.label;
   b.onclick = () => {
+    hbSetMode("normal");
     hbInputEl.value = s.prompt;
     if (hbBusy) return;
     hbShowDemo(s, "Pre-loaded example loaded instantly.");
@@ -255,8 +262,16 @@ async function hbRun() {
   }
 }
 
-document.getElementById("hb-run-btn").onclick = hbRun;
-hbInputEl.addEventListener("keydown", e => { if (e.key === "Enter") hbRun(); });
+document.getElementById("hb-run-btn").onclick = () => {
+  hbSetMode("normal");
+  return hbRun();
+};
+hbInputEl.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    hbSetMode("normal");
+    hbRun();
+  }
+});
 
 function hbBridgeText() {
   const bodies = hbLogCtn.querySelectorAll(".hb-card-body");
@@ -268,21 +283,22 @@ function hbShowImageError() {
   hbImageCtn.innerHTML = "";
   const warn = document.createElement("div");
   warn.className = "hb-img-warn";
-  warn.appendChild(document.createTextNode("Unable to generate here, try Perchance gen for a free draft version. "));
+  warn.appendChild(document.createTextNode("Unable to generate here, try "));
   const link = document.createElement("a");
   link.href = "https://perchance.org/hemisbrain";
   link.target = "_blank";
   link.rel = "noopener";
-  link.textContent = "Open Perchance \u2197";
+  link.textContent = "Perchance gen";
   warn.appendChild(link);
+  warn.appendChild(document.createTextNode(" for a free draft version."));
   hbImageCtn.appendChild(warn);
 }
 
-async function hbGenerateImage(kind) {
+async function hbGenerateImage() {
   if (hbBusy || hbImageBusy) return;
   const source = hbBridgeText() || hbInputEl.value.trim();
   if (!source) { hbInputEl.focus(); return; }
-  const isLogo = kind === "logo";
+  const isLogo = hbLastMode === "logo";
   const prompt = isLogo
     ? "Clean minimal centered vector logo inspired by: " + source +
       "\nFlat shapes, balanced negative space, one bold focal mark, crisp edges, plain light background, no text or letters."
@@ -317,7 +333,7 @@ async function hbGenerateImage(kind) {
     hbImageCtn.innerHTML = "";
     const title = document.createElement("div");
     title.className = "hb-card-title";
-    title.textContent = isLogo ? "Logo Creator" : "Image Creation";
+    title.textContent = isLogo ? "Logo Guru" : "Image Gen";
     const img = document.createElement("img");
     img.src = dataUrl;
     img.alt = isLogo ? "Generated logo" : "Generated image";
@@ -333,5 +349,5 @@ async function hbGenerateImage(kind) {
   }
 }
 
-document.getElementById("hb-logo-btn").onclick = () => hbGenerateImage("logo");
-document.getElementById("hb-image-btn").onclick = () => hbGenerateImage("scene");
+document.getElementById("hb-logo-btn").onclick = () => hbSetMode("logo");
+document.getElementById("hb-image-btn").onclick = () => hbGenerateImage();

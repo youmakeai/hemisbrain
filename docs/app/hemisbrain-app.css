@@ -65,7 +65,7 @@
   button.hb-action-btn { cursor: pointer; font-family: inherit; }
   button.hb-action-btn:hover { border-color: #7c3aed; background: #1e1a33; }
   button.hb-action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  #hb-image-ctn {
+  #hb-media {
     margin: 0 0 12px;
     padding: 12px 14px;
     border-radius: 12px;
